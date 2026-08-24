@@ -1,0 +1,764 @@
+/* ---------- reset ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+}
+
+html {
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  tab-size: 4;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  margin: 0;
+  line-height: inherit;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+figure,
+blockquote,
+dl,
+dd,
+hr,
+pre {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: inherit;
+}
+
+ol,
+ul,
+menu {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+button,
+input,
+optgroup,
+select,
+textarea {
+  font-family: inherit;
+  font-size: 100%;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  margin: 0;
+  padding: 0;
+}
+
+button {
+  text-transform: none;
+  background-color: transparent;
+  background-image: none;
+  cursor: pointer;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  vertical-align: middle;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---------- design tokens ---------- */
+/*
+ * Marhala palette. The single most important value here is --brand-accent —
+ * change that one line and the CTA, section numbers, hover states and rules
+ * all follow. The hero shader colours live separately in HeroCanvas.tsx and
+ * are tuned to match; if you change the accent, change those too.
+ */
+:root {
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #050505;
+  --bg-tertiary: #121212;
+  --text-primary: #e7e6e1;
+  --text-secondary: #9a9a94;
+  --text-inverse: #ffffff;
+
+  /* brand */
+  --brand-accent: #e9a13b; /* amber — CTA, numerals, hover */
+  --brand-accent-dim: rgba(233, 161, 59, 0.16);
+  --brand-deep: #101a2c; /* deep indigo, echoes the hero sky */
+
+  --font-display: 'Inter', 'Helvetica Neue', sans-serif;
+  --font-sans: 'Inter', 'Helvetica Neue', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+
+  --space-section: 12rem;
+  --space-element: 2rem;
+  --grid-pad: 4vw;
+  --hairline: #1f1f1f;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+a,
+button {
+  cursor: none;
+}
+
+::selection {
+  background: var(--text-primary);
+  color: var(--text-inverse);
+}
+
+/* ---------- work rows ---------- */
+.work-item {
+  border-bottom: 1px solid var(--hairline);
+  padding: 2rem 0;
+  cursor: none;
+  position: relative;
+}
+
+.work-item-text {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 6vw, 6rem);
+  text-transform: uppercase;
+  pointer-events: none;
+  line-height: 1.1;
+  font-weight: 400;
+}
+
+.word-wrap {
+  display: inline-block;
+  overflow: hidden;
+  perspective: 1200px;
+  perspective-origin: -100% 50%;
+  position: relative;
+}
+
+.char {
+  display: inline-block;
+  will-change: transform;
+  transform-origin: 0% 0%;
+}
+
+/* ---------- hover reveal card ----------
+   A framed site preview that follows the cursor. Keep the pixel dimensions
+   here in sync with CARD_W / CARD_H in Work.tsx — the follow maths centres
+   the card on the pointer using those numbers. */
+.hover-reveal {
+  position: absolute;
+  width: 440px;
+  height: 360px;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  opacity: 0;
+  z-index: 10;
+  will-change: transform;
+}
+
+.hover-reveal__inner {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--hairline);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  will-change: transform, opacity;
+}
+
+/* fake browser bar — this is what makes a screenshot read as a live site */
+.preview-chrome {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+  padding: 0.7rem 0.9rem;
+  background: #1a1a1a;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.preview-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #3a3a3a;
+  flex-shrink: 0;
+}
+
+.preview-dot:first-child {
+  background: var(--brand-accent);
+}
+
+.preview-url {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  margin-left: 0.6rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hover-reveal__img {
+  flex: 1;
+  min-height: 0;
+  background-size: cover;
+  background-position: top center;
+  background-color: var(--bg-primary);
+  will-change: transform;
+}
+
+.preview-blurb {
+  flex-shrink: 0;
+  font-family: var(--font-sans);
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+  padding: 0.9rem 1rem 1rem;
+  background: var(--bg-tertiary);
+  border-top: 1px solid var(--hairline);
+}
+
+/* inline description — only shown where hover is unavailable */
+.work-item-blurb {
+  display: none;
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  margin-top: 0.75rem;
+  max-width: 52ch;
+}
+
+/* ---------- call to action ---------- */
+.cta {
+  display: inline-block;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 1.1rem 2.4rem;
+  border: 1px solid var(--brand-accent);
+  color: var(--brand-accent);
+  background: transparent;
+  transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+.cta:hover,
+.cta:focus-visible {
+  background: var(--brand-accent);
+  color: #0a0a0a;
+}
+
+.cta--solid {
+  background: var(--brand-accent);
+  color: #0a0a0a;
+}
+
+.cta--solid:hover,
+.cta--solid:focus-visible {
+  background: transparent;
+  color: var(--brand-accent);
+}
+
+.cta:disabled {
+  opacity: 0.5;
+}
+
+/* WhatsApp green, kept off the brand palette on purpose — people recognise
+   this colour and act on it, which is the entire point of the button. */
+.cta--whatsapp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-color: #25d366;
+  color: #25d366;
+}
+
+.cta--whatsapp:hover,
+.cta--whatsapp:focus-visible {
+  background: #25d366;
+  color: #06210f;
+}
+
+/* ---------- contact ---------- */
+.contact-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 5rem;
+  align-items: start;
+  margin-top: 1rem;
+}
+
+.contact-direct {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin-top: 2.5rem;
+}
+
+.contact-email-link {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--hairline);
+  padding-bottom: 0.2rem;
+  transition: color 0.3s ease, border-color 0.3s ease;
+}
+
+.contact-email-link:hover {
+  color: var(--brand-accent);
+  border-color: var(--brand-accent);
+}
+
+.field {
+  margin-bottom: 1.75rem;
+}
+
+.field__label {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin-bottom: 0.7rem;
+}
+
+.field__input {
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+  background: var(--bg-tertiary);
+  border: 1px solid var(--hairline);
+  padding: 0.9rem 1rem;
+  /* the site hides the native cursor, but a form needs a visible caret */
+  cursor: auto;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.field__input::placeholder {
+  color: #5a5a5a;
+}
+
+.field__input:focus {
+  outline: none;
+  border-color: var(--brand-accent);
+  background: #161616;
+}
+
+.field__input:focus-visible {
+  outline: 2px solid var(--brand-accent);
+  outline-offset: 2px;
+}
+
+.field__input--area {
+  resize: vertical;
+  min-height: 8rem;
+}
+
+.contact-success {
+  border-left: 2px solid var(--brand-accent);
+  padding: 0.5rem 0 0.5rem 1.5rem;
+}
+
+.contact-success__heading {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  color: var(--text-primary);
+}
+
+.contact-success__body {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  line-height: 1.8;
+  color: var(--text-secondary);
+  margin-top: 0.75rem;
+}
+
+.contact-error {
+  font-family: var(--font-sans);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  color: #e57373;
+  margin-top: 1.25rem;
+}
+
+.contact-error a {
+  color: var(--brand-accent);
+  border-bottom: 1px solid currentColor;
+}
+
+/* ---------- floating WhatsApp ---------- */
+.wa-float {
+  position: fixed;
+  right: 1.75rem;
+  bottom: 1.75rem;
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #25d366;
+  color: #06210f;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transform: translateY(16px) scale(0.9);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.wa-float--in {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.wa-float:hover {
+  transform: translateY(0) scale(1.06);
+}
+
+/* ---------- services ---------- */
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--hairline);
+  border: 1px solid var(--hairline);
+}
+
+.service-card {
+  background: var(--bg-tertiary);
+  padding: 3rem 2.5rem;
+  transition: background-color 0.4s ease;
+}
+
+.service-card:hover {
+  background: var(--brand-accent-dim);
+}
+
+.stack-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.stack-item {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  border: 1px solid var(--hairline);
+  padding: 0.45rem 0.9rem;
+}
+
+/* ---------- studio ---------- */
+.studio-people {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3rem;
+}
+
+/* ---------- custom cursor ---------- */
+.cursor-dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ffffff;
+  mix-blend-mode: difference;
+  pointer-events: none;
+  z-index: 9999;
+  transition: width 0.3s ease, height 0.3s ease, opacity 0.3s ease;
+  will-change: transform;
+}
+
+/* ---------- responsive ---------- */
+
+/*
+ * The title characters are individually inline-block so they can rotate, which
+ * means the browser is free to break a line BETWEEN LETTERS — "NEWHOME"
+ * rendering as "NEWHO / ME". Keeping each word nowrap is what stops that; it
+ * has to hold at every width, not just on mobile.
+ */
+.word-wrap {
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .manifesto-grid,
+  .detail-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .detail-media {
+    position: static !important;
+  }
+
+  .services-grid,
+  .studio-people,
+  .contact-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .contact-grid {
+    gap: 3.5rem !important;
+  }
+
+  .service-card {
+    padding: 2.25rem 1.75rem;
+  }
+
+  .footer-top {
+    flex-direction: column;
+    gap: 3rem;
+  }
+
+  .footer-connect {
+    text-align: left !important;
+  }
+
+  .footer-connect .footer-links {
+    align-items: flex-start !important;
+  }
+}
+
+/* ---------- phones ---------- */
+@media (max-width: 700px) {
+  /* ---- hero ----
+     100vh is wrong on mobile: it measures the viewport WITHOUT the browser
+     chrome, so the CTA sits under the address bar until the user scrolls.
+     dvh tracks the visible area. The vh line stays first as the fallback. */
+  .hero,
+  .hero-shell {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  /* brand and links collided at 360px — give them their own rows */
+  .hero-nav {
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 1.25rem 4vw !important;
+  }
+
+  .hero-brand {
+    width: 100%;
+  }
+
+  .nav-links {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0.5rem !important;
+  }
+
+  /* 18px tall was the real problem. min-height is more reliable than padding
+     here, because these links have different font sizes and line boxes. */
+  .nav-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 0.35rem;
+  }
+
+  .hero-copy {
+    padding-bottom: 8vh !important;
+  }
+
+  /* ---- work rows ----
+     Title, meta and blurb stacked. Side by side, the meta floated in the
+     middle of a two-line title and read like a mistake. */
+  .work-item {
+    padding: 1.75rem 0;
+  }
+
+  .work-item-head {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 0.5rem;
+  }
+
+  .work-item-text {
+    font-size: clamp(2rem, 11vw, 3.25rem);
+    line-height: 1.05;
+  }
+
+  .work-item-meta {
+    margin-left: 0 !important;
+    font-size: 0.7rem !important;
+  }
+
+  .work-item-blurb {
+    margin-top: 0.9rem;
+    font-size: 0.9rem;
+  }
+
+  /* ---- section rhythm ----
+     10rem of padding is ~a third of a phone screen of nothing, twice per
+     section. Halved, the page still breathes but scrolls like a page. */
+  section {
+    padding-top: 5rem !important;
+    padding-bottom: 5rem !important;
+  }
+
+  .hero {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  footer {
+    padding: 5rem 4vw 3rem !important;
+  }
+
+  .footer-top {
+    margin-bottom: 4rem !important;
+  }
+
+  /* ---- forms ----
+     Under 16px, iOS zooms the whole page in when a field is focused and does
+     not zoom back out. 16px is the threshold, not a preference. */
+  .field__input {
+    font-size: 16px;
+    padding: 0.85rem 0.9rem;
+  }
+
+  .field {
+    margin-bottom: 1.35rem;
+  }
+
+  .cta {
+    display: block;
+    width: 100%;
+    text-align: center;
+    padding: 1.15rem 1.5rem;
+  }
+
+  .cta--whatsapp {
+    display: flex;
+    justify-content: center;
+  }
+
+  .contact-direct {
+    align-items: stretch;
+    gap: 1.25rem;
+    margin-top: 2rem;
+  }
+
+  /* ---- tap targets ----
+     Links in flowing text keep their size; standalone links get real height. */
+  .footer-links a,
+  .studio-people a,
+  .contact-email-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .footer-links {
+    gap: 0.25rem !important;
+  }
+
+  /* ---- floating button ----
+     Lifted clear of the home indicator on gesture-nav phones. */
+  .wa-float {
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    width: 52px;
+    height: 52px;
+  }
+
+  /* the giant wordmark was the last thing that could force sideways scroll */
+  .footer-wordmark {
+    font-size: clamp(3rem, 18vw, 8rem) !important;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* very narrow phones */
+@media (max-width: 380px) {
+  .nav-links {
+    font-size: 0.68rem;
+  }
+
+  .work-item-text {
+    font-size: clamp(1.75rem, 10vw, 2.75rem);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  body,
+  a,
+  button {
+    cursor: auto;
+  }
+
+  .cursor-dot {
+    display: none;
+  }
+
+  /* no hover here, so the card can never appear — show the copy inline instead */
+  .hover-reveal {
+    display: none;
+  }
+
+  .work-item-blurb {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
