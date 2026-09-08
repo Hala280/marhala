@@ -187,39 +187,6 @@ export const work = {
         },
       ],
     },
-    {
-      slug: 'github-profile-explorer',
-      title: 'GitHub Explorer',
-      image: '/images/github-profile-explorer.jpg',
-      year: '2026',
-      tag: 'Next.js · GitHub API',
-      url: 'https://github-profile-explorer-seven.vercel.app/',
-      blurb:
-        'Search any GitHub profile, put two side by side, and ask questions about what they have actually shipped.',
-      eyebrow: 'Developer Tool — 2026',
-      intro:
-        'A tool for reading a GitHub account faster than scrolling it: search a profile, compare two accounts directly, and ask questions about the repositories in plain language.',
-      repoHref: '',
-      sections: [
-        {
-          heading: 'The Problem',
-          body:
-            'A GitHub profile is a wall of repositories sorted by whatever the API felt like. Working out what someone actually builds, how consistently, and how two candidates or collaborators differ means opening a dozen tabs and holding the comparison in your head. The data is all public and all there — it is the reading of it that is slow.',
-        },
-        {
-          heading: 'What We Built',
-          body:
-            'Search is the entire entry point, with comparison one click away rather than hidden behind navigation. Two profiles render side by side against the same measures so differences are structural rather than something you squint for. A chat layer sits over the fetched repository data so a question like "what does this person mostly write" gets answered from the actual repositories instead of from a guess. The interesting engineering is underneath: GitHub rate-limits aggressively, so responses are cached and requests batched to keep the app usable rather than intermittently broken.',
-        },
-        {
-          heading: 'The Result',
-          // TODO: this one is a tool rather than client work — the honest
-          // framing is what it demonstrates technically, not business outcomes.
-          body:
-            'What this one demonstrates: third-party API integration under real rate limits, comparison UI, and an LLM layer grounded in fetched data rather than freeform generation.',
-        },
-      ],
-    },
   ] as WorkItem[],
 };
 
